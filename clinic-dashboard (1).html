@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al-Shifa Clinic — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   Al-Shifa Clinic Dashboard v4
+   ═══════════════════════════════════════════ */
+:root{--accent:#00e5a0;--accent2:#00b8ff;--warn:#ffb347;--danger:#ff5c7c;--purple:#b47fff;}
+[data-theme="dark"]{--bg:#080c0a;--bg2:#0e1512;--surface:#121c17;--surface2:#182419;--border:#1f2e24;--border2:#243529;--text:#e6f4ec;--text2:#8aab96;--text3:#4a6b56;--glow:rgba(0,229,160,.15);--shadow:rgba(0,0,0,.6);}
+[data-theme="light"]{--bg:#f0f7f3;--bg2:#e6f2ec;--surface:#ffffff;--surface2:#f5fbf7;--border:#cde8d9;--border2:#b8deca;--text:#0d2618;--text2:#3d6b52;--text3:#8ab5a0;--glow:rgba(0,180,120,.12);--shadow:rgba(0,60,30,.12);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;padding:0 16px 80px;transition:background .4s,color .4s;overflow-x:hidden;}
+.bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);animation:float 9s ease-in-out infinite;}
+.orb1{width:400px;height:400px;background:var(--accent);opacity:.07;top:-100px;right:-100px;}
+.orb2{width:300px;height:300px;background:var(--accent2);opacity:.06;bottom:50px;left:-80px;animation-delay:4s;}
+.orb3{width:200px;height:200px;background:var(--purple);opacity:.05;top:40%;left:40%;animation-delay:7s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-28px);}}
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:0;animation:drift linear infinite;opacity:0;}
+@keyframes drift{0%{transform:translateY(100vh) translateX(0);opacity:0;}10%{opacity:.35;}90%{opacity:.15;}100%{transform:translateY(-100px) translateX(var(--dx));opacity:0;}}
+.content{position:relative;z-index:2;max-width:520px;margin:0 auto;}
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:40px 32px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px var(--shadow);animation:slideUp .5s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.login-logo{font-size:48px;margin-bottom:14px;}
+.login-title{font-size:22px;font-weight:800;margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:26px;line-height:1.5;}
+.login-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;outline:none;text-align:center;letter-spacing:4px;transition:all .25s;margin-bottom:12px;}
+.login-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,160,.08);}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--accent),#00c4a0);color:#050e09;border:none;border-radius:14px;padding:15px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.login-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s;}
+.login-btn:hover::before{left:100%;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,229,160,.35);}
+.login-err{color:var(--danger);font-size:13px;margin-top:10px;display:none;animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.login-hint{font-size:11px;color:var(--text3);margin-top:14px;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 0 20px;border-bottom:1px solid var(--border);margin-bottom:20px;gap:8px;flex-wrap:wrap;}
+.header-left{display:flex;align-items:center;gap:12px;}
+.logo{width:46px;height:46px;background:linear-gradient(135deg,rgba(0,229,160,.15),rgba(0,184,255,.1));border:1px solid var(--border2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 20px var(--glow);}
+.clinic-name{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+.clinic-sub{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:.5px;}
+.topbar-right{display:flex;align-items:center;gap:7px;}
+.live-badge{display:flex;align-items:center;gap:5px;background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);border-radius:20px;padding:5px 10px;font-size:10px;color:var(--accent);font-weight:600;letter-spacing:1.5px;}
+.live-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+.icon-btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px;color:var(--text2);transition:all .2s;font-family:'Outfit',sans-serif;font-weight:500;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 12px;text-align:center;transition:all .3s;position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 18px 18px;}
+.stat.sg::after{background:var(--accent);}.stat.sy::after{background:var(--warn);}.stat.sb::after{background:var(--accent2);}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 25px var(--shadow);}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;line-height:1;transition:all .4s;}
+.cn-g{color:var(--accent);}.cn-y{color:var(--warn);}.cn-b{color:var(--accent2);}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+
+/* PROGRESS */
+.queue-prog{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 20px;margin-bottom:14px;}
+.qp-hdr{display:flex;justify-content:space-between;margin-bottom:10px;}
+.qp-lbl{font-size:12px;color:var(--text2);font-weight:600;}.qp-pct{font-size:12px;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.qp-bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;}
+.qp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width 1s ease;width:0%;}
+
+/* CALLED BANNER */
+.called-banner{display:none;background:linear-gradient(135deg,rgba(255,179,71,.12),rgba(255,179,71,.04));border:1px solid rgba(255,179,71,.35);border-radius:20px;padding:22px;margin-bottom:14px;text-align:center;animation:popIn .4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;}
+.called-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--warn),transparent);}
+@keyframes popIn{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.cb-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--warn);opacity:.8;margin-bottom:6px;font-weight:600;}
+.cb-token{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:700;color:var(--warn);line-height:1;}
+.cb-name{font-size:19px;font-weight:600;color:var(--text);margin-top:4px;}
+.cb-phone{font-size:13px;color:var(--text2);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.cb-rem{font-size:11px;color:var(--text3);margin-top:8px;}
+
+/* BUTTONS */
+.btn-next{width:100%;background:linear-gradient(135deg,var(--accent),#00c4a0);color:#050e09;border:none;border-radius:16px;padding:17px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .25s;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;}
+.btn-next::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s;}
+.btn-next:hover::before{left:100%;}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,229,160,.35);}
+.btn-next:disabled{background:var(--border);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-newday{width:100%;background:transparent;border:1px solid var(--purple);color:var(--purple);border-radius:14px;padding:13px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-newday:hover{background:rgba(180,127,255,.08);transform:translateY(-1px);}
+
+/* LIST */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+.btn-sm{background:transparent;border:1px solid var(--border2);color:var(--text3);border-radius:8px;padding:5px 10px;font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+.patient-list{display:flex;flex-direction:column;gap:8px;}
+.p-row{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:12px;transition:all .3s;animation:fadeUp .4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.p-row:hover{border-color:var(--border2);transform:translateX(4px);}
+.p-row.waiting{border-left:3px solid var(--accent);}.p-row.called{border-left:3px solid var(--warn);opacity:.75;}.p-row.done{border-left:3px solid var(--text3);opacity:.4;}
+.p-num{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;min-width:34px;}
+.p-num.waiting{color:var(--accent);}.p-num.called{color:var(--warn);}.p-num.done{color:var(--text3);}
+.p-info{flex:1;}
+.p-name{font-size:14px;font-weight:600;}.p-phone{font-size:11px;color:var(--text2);margin-top:1px;font-family:'JetBrains Mono',monospace;}.p-time{font-size:10px;color:var(--text3);margin-top:2px;}
+.p-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap;}
+.p-badge.waiting{background:rgba(0,229,160,.1);color:var(--accent);}.p-badge.called{background:rgba(255,179,71,.1);color:var(--warn);}.p-badge.done{background:rgba(74,107,86,.1);color:var(--text3);}
+.empty{text-align:center;padding:44px 20px;color:var(--text3);font-size:14px;}
+.empty-icon{font-size:38px;margin-bottom:10px;}
+.last-upd{text-align:center;font-size:10px;color:var(--text3);margin-top:14px;letter-spacing:.5px;}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:150;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:28px 24px;width:100%;max-width:440px;max-height:82vh;overflow-y:auto;animation:slideUp .4s cubic-bezier(0.34,1.56,0.64,1);}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:4px;}.modal-sub{font-size:12px;color:var(--text3);margin-bottom:20px;}
+.report-row{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.report-date{font-size:14px;font-weight:700;color:var(--accent2);}.report-info{font-size:12px;color:var(--text2);margin-top:3px;}
+.modal-close{width:100%;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:12px;padding:12px;font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;margin-top:8px;}
+.modal-close:hover{border-color:var(--danger);color:var(--danger);}
+
+/* NEW DAY MODAL */
+.nd-modal{background:var(--surface);border:1px solid rgba(180,127,255,.3);border-radius:24px;padding:28px 24px;width:100%;max-width:380px;animation:slideUp .4s cubic-bezier(0.34,1.56,0.64,1);text-align:center;}
+.nd-icon{font-size:44px;margin-bottom:12px;}.nd-title{font-size:19px;font-weight:800;color:var(--purple);margin-bottom:6px;}
+.nd-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;}
+.nd-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;outline:none;text-align:center;letter-spacing:4px;transition:all .25s;margin-bottom:12px;}
+.nd-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(180,127,255,.08);}
+.nd-confirm{width:100%;background:linear-gradient(135deg,var(--purple),#8a5fff);color:#fff;border:none;border-radius:12px;padding:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .25s;margin-bottom:8px;}
+.nd-confirm:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(180,127,255,.35);}
+.nd-cancel{width:100%;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:12px;padding:12px;font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;}
+.nd-cancel:hover{border-color:var(--danger);color:var(--danger);}
+.nd-err{color:var(--danger);font-size:12px;margin-bottom:10px;display:none;padding:8px;background:rgba(255,92,124,.08);border-radius:8px;}
+.nd-ok{color:var(--accent);font-size:13px;margin-top:8px;display:none;}
+
+/* CHANGE PASSWORD MODAL */
+.cp-modal{background:var(--surface);border:1px solid rgba(0,184,255,.3);border-radius:24px;padding:28px 24px;width:100%;max-width:380px;animation:slideUp .4s cubic-bezier(0.34,1.56,0.64,1);text-align:center;}
+.cp-title{font-size:19px;font-weight:800;color:var(--accent2);margin-bottom:6px;}
+.cp-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5;}
+.cp-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;outline:none;transition:all .25s;margin-bottom:10px;}
+.cp-input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,184,255,.08);}
+.cp-label{font-size:11px;color:var(--text3);text-align:left;display:block;margin-bottom:5px;margin-left:4px;font-weight:600;letter-spacing:.5px;}
+.cp-save{width:100%;background:linear-gradient(135deg,var(--accent2),#0090cc);color:#fff;border:none;border-radius:12px;padding:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .25s;margin-bottom:8px;}
+.cp-save:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,184,255,.3);}
+.cp-cancel{width:100%;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:12px;padding:12px;font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;}
+.cp-cancel:hover{border-color:var(--danger);color:var(--danger);}
+.cp-msg{font-size:12px;margin-top:10px;display:none;padding:8px;border-radius:8px;}
+.cp-msg.ok{color:var(--accent);background:rgba(0,229,160,.08);}
+.cp-msg.err{color:var(--danger);background:rgba(255,92,124,.08);}
+</style>
+</head>
+<body>
+<div class="bg-canvas">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🏥</div>
+    <div class="login-title">Al-Shifa Clinic</div>
+    <div class="login-sub">Receptionist Dashboard<br>Password darj karein</div>
+    <input class="login-input" type="password" id="loginPass" placeholder="• • • • • • • •" maxlength="30"/>
+    <button class="login-btn" onclick="doLogin()">Dashboard Kholein →</button>
+    <div class="login-err" id="loginErr">❌ Password galat hai</div>
+    <div class="login-hint">🔒 Staff only access</div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="content" id="mainDash" style="display:none">
+  <div class="topbar">
+    <div class="header-left">
+      <div class="logo">✚</div>
+      <div>
+        <div class="clinic-name">Al-Shifa Clinic</div>
+        <div class="clinic-sub">RECEPTIONIST DASHBOARD</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <button class="icon-btn" onclick="openReports()" title="Reports">📊</button>
+      <button class="icon-btn" onclick="openChangePass()" title="Password">🔑</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">☀️</button>
+      <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat sg"><div class="stat-num cn-g" id="waitingCount">—</div><div class="stat-lbl">Waiting</div></div>
+    <div class="stat sy"><div class="stat-num cn-y" id="calledCount">—</div><div class="stat-lbl">Called</div></div>
+    <div class="stat sb"><div class="stat-num cn-b" id="totalCount">—</div><div class="stat-lbl">Total</div></div>
+  </div>
+
+  <div class="queue-prog">
+    <div class="qp-hdr"><span class="qp-lbl">Queue Progress</span><span class="qp-pct" id="qPct">0%</span></div>
+    <div class="qp-bar"><div class="qp-fill" id="qFill"></div></div>
+  </div>
+
+  <div class="called-banner" id="calledBanner">
+    <div class="cb-tag">🔔 Abhi Bulaya Gaya</div>
+    <div class="cb-token" id="cbToken">—</div>
+    <div class="cb-name" id="cbName">—</div>
+    <div class="cb-phone" id="cbPhone">—</div>
+    <div class="cb-rem" id="cbRem"></div>
+  </div>
+
+  <button class="btn-next" id="nextBtn" onclick="callNext()">📢 &nbsp; Agla Mareez Bulao</button>
+  <button class="btn-newday" onclick="openNewDay()">🌅 &nbsp; Naya Din — Data Archive Karein</button>
+
+  <div class="section-hdr">
+    <div class="sec-title">Aaj Ki Queue</div>
+    <button class="btn-sm" onclick="loadList()">🔄 Refresh</button>
+  </div>
+  <div class="patient-list" id="patientList">
+    <div class="empty"><div class="empty-icon">⏳</div>Loading...</div>
+  </div>
+  <div class="last-upd" id="lastUpd"></div>
+</div>
+
+<!-- REPORTS MODAL -->
+<div class="modal-overlay" id="reportsModal">
+  <div class="modal">
+    <div class="modal-title">📊 Daily Reports</div>
+    <div class="modal-sub">Pichle dino ki patient history</div>
+    <div id="reportsList"><div class="empty"><div class="empty-icon">📂</div>Loading...</div></div>
+    <button class="modal-close" onclick="closeModal('reportsModal')">✕ Band Karein</button>
+  </div>
+</div>
+
+<!-- NEW DAY MODAL -->
+<div class="modal-overlay" id="newDayModal">
+  <div class="nd-modal">
+    <div class="nd-icon">🌅</div>
+    <div class="nd-title">Naya Din Shuru Karein</div>
+    <div class="nd-sub">Aaj ka data Google Sheet mein archive ho jaayega.<br>Queue bilkul fresh start karegi.<br><br>Apna dashboard password darj karein:</div>
+    <input class="nd-input" type="password" id="ndPass" placeholder="• • • • • •" maxlength="30"/>
+    <div class="nd-err" id="ndErr">❌ Password galat hai</div>
+    <div class="nd-ok" id="ndOk"></div>
+    <button class="nd-confirm" id="ndBtn" onclick="doNewDay()">✅ Archive Karein & Fresh Start</button>
+    <button class="nd-cancel" onclick="closeModal('newDayModal')">Wapas Jayen</button>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="cpModal">
+  <div class="cp-modal">
+    <div style="font-size:36px;margin-bottom:12px">🔑</div>
+    <div class="cp-title">Password Tabdeel Karein</div>
+    <div class="cp-sub">Aap khud apna dashboard password yahan se badal saktey hain — kisi ki madad ki zaroorat nahi!</div>
+    <label class="cp-label">PURANA PASSWORD</label>
+    <input class="cp-input" type="password" id="cpOld" placeholder="Purana password" maxlength="30"/>
+    <label class="cp-label">NAYA PASSWORD</label>
+    <input class="cp-input" type="password" id="cpNew" placeholder="Naya password (kam az kam 4 harf)" maxlength="30"/>
+    <label class="cp-label">NAYA PASSWORD DOBARA</label>
+    <input class="cp-input" type="password" id="cpNew2" placeholder="Confirm password" maxlength="30"/>
+    <div class="cp-msg" id="cpMsg"></div>
+    <button class="cp-save" onclick="doChangePass()">✅ Password Tabdeel Karein</button>
+    <button class="cp-cancel" onclick="closeModal('cpModal')">Wapas Jayen</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  CONFIG — Pehli baar yahan se API URL daalen
+// ═══════════════════════════════════════════════════════════════════
+const API = "https://script.google.com/macros/s/AKfycbz5mQq5AVP6D1s7qKJPZlnOyK6YrOrSYNe8s5eClUucayNJ9REH_AF82zCkHzjh2Myf/exec";
+
+// ═══════════════════════════════════════════════════════════════════
+//  PASSWORD SYSTEM — localStorage mein save hota hai
+//  Default password: alshifa2024
+//  Aap anytime dashboard ke 🔑 button se badal saktey hain
+// ═══════════════════════════════════════════════════════════════════
+function getPass() {
+  return localStorage.getItem('clinic_pass') || 'alshifa2024';
+}
+function setPass(p) {
+  localStorage.setItem('clinic_pass', p);
+}
+
+// ── Particles ──────────────────────────────────────────────────────
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');p.className='particle';
+  const s=2+Math.random()*3;
+  p.style.cssText=`left:${Math.random()*100}vw;--dx:${(Math.random()-.5)*120}px;animation-duration:${6+Math.random()*9}s;animation-delay:${Math.random()*9}s;width:${s}px;height:${s}px;background:var(--accent);`;
+  document.body.appendChild(p);
+}
+
+// ── Theme ──────────────────────────────────────────────────────────
+function toggleTheme(){
+  const d=document.documentElement,dk=d.getAttribute('data-theme')==='dark';
+  d.setAttribute('data-theme',dk?'light':'dark');
+  document.getElementById('themeBtn').textContent=dk?'🌙':'☀️';
+}
+
+// ── Login ──────────────────────────────────────────────────────────
+function doLogin(){
+  const p=document.getElementById('loginPass').value;
+  if(p===getPass()){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainDash').style.display='block';
+    loadList();setInterval(loadList,20000);
+  } else {
+    const e=document.getElementById('loginErr');
+    e.style.display='block';
+    document.getElementById('loginPass').style.borderColor='var(--danger)';
+    setTimeout(()=>{e.style.display='none';document.getElementById('loginPass').style.borderColor='';},2500);
+  }
+}
+function doLogout(){if(confirm('Logout karna chahte hain?'))location.reload();}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ── Change Password ────────────────────────────────────────────────
+function openChangePass(){
+  document.getElementById('cpOld').value='';
+  document.getElementById('cpNew').value='';
+  document.getElementById('cpNew2').value='';
+  document.getElementById('cpMsg').style.display='none';
+  document.getElementById('cpModal').classList.add('open');
+}
+function doChangePass(){
+  const old=document.getElementById('cpOld').value;
+  const n1=document.getElementById('cpNew').value;
+  const n2=document.getElementById('cpNew2').value;
+  const msg=document.getElementById('cpMsg');
+  msg.style.display='none';
+  if(old!==getPass()){msg.textContent='❌ Purana password galat hai';msg.className='cp-msg err';msg.style.display='block';return;}
+  if(n1.length<4){msg.textContent='❌ Naya password kam az kam 4 harf ka hona chahiye';msg.className='cp-msg err';msg.style.display='block';return;}
+  if(n1!==n2){msg.textContent='❌ Dono naye password match nahi kar rahe';msg.className='cp-msg err';msg.style.display='block';return;}
+  setPass(n1);
+  msg.textContent='✅ Password tabdeel ho gaya! Yaad rakhein: '+n1;msg.className='cp-msg ok';msg.style.display='block';
+  document.getElementById('cpOld').value='';document.getElementById('cpNew').value='';document.getElementById('cpNew2').value='';
+  setTimeout(()=>closeModal('cpModal'),3000);
+}
+['cpOld','cpNew','cpNew2'].forEach(id=>{document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doChangePass();});});
+
+// ── Sounds ─────────────────────────────────────────────────────────
+function playSound(type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const notes=type==='warn'?[880,660,440]:type==='next'?[440,550,660,880]:[523,659,784];
+    notes.forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';
+      g.gain.setValueAtTime(.25,ctx.currentTime+i*.13);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.3);
+      o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.3);
+    });
+  }catch(e){}
+}
+
+// ── Call Next ──────────────────────────────────────────────────────
+async function callNext(){
+  const btn=document.getElementById('nextBtn');
+  btn.innerHTML='⏳ &nbsp; Bula raha hai...';btn.disabled=true;
+  try{
+    const res=await fetch(`${API}?action=next`);const d=await res.json();
+    if(d.success){
+      document.getElementById('cbToken').textContent=d.token;
+      document.getElementById('cbName').textContent=d.name;
+      document.getElementById('cbPhone').textContent=d.phone;
+      document.getElementById('cbRem').textContent=`👥 Baaki waiting: ${d.remaining}`;
+      document.getElementById('calledBanner').style.display='block';
+      playSound('next');
+      if(d.remaining===1)setTimeout(()=>playSound('warn'),1400);
+      await loadList();
+    }else{alert(d.message||'Koi mareez queue mein nahi');}
+  }catch(e){alert('Connection error — dobara try karein');}
+  btn.innerHTML='📢 &nbsp; Agla Mareez Bulao';btn.disabled=false;
+}
+
+// ── Load List ──────────────────────────────────────────────────────
+async function loadList(){
+  try{
+    const res=await fetch(`${API}?action=list`);const d=await res.json();
+    const pts=d.patients||[];const list=document.getElementById('patientList');
+    if(!pts.length){
+      list.innerHTML=`<div class="empty"><div class="empty-icon">🏥</div>Abhi koi mareez queue mein nahi</div>`;
+      ['waitingCount','calledCount','totalCount'].forEach(id=>document.getElementById(id).textContent=0);
+      updateProg(0,0);return;
+    }
+    let w=0,c=0;
+    list.innerHTML=pts.map((p,i)=>{
+      const s=(p.status||'Waiting').toLowerCase();
+      if(s==='waiting')w++;if(s==='called')c++;
+      return `<div class="p-row ${s}" style="animation-delay:${i*.05}s">
+        <div class="p-num ${s}">${p.token}</div>
+        <div class="p-info"><div class="p-name">${p.name}</div><div class="p-phone">${p.phone}</div><div class="p-time">${p.time||''}</div></div>
+        <span class="p-badge ${s}">${s==='waiting'?'Intezaar':s==='called'?'Bulaya':'Done'}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('waitingCount').textContent=w;
+    document.getElementById('calledCount').textContent=c;
+    document.getElementById('totalCount').textContent=pts.length;
+    updateProg(c,pts.length);
+    if(w===1)playSound('warn');
+    const n=new Date();
+    document.getElementById('lastUpd').textContent=`Last update: ${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+  }catch(e){}
+}
+
+function updateProg(done,total){
+  const pct=total>0?Math.round((done/total)*100):0;
+  document.getElementById('qFill').style.width=pct+'%';
+  document.getElementById('qPct').textContent=pct+'%';
+}
+
+// ── Reports ────────────────────────────────────────────────────────
+async function openReports(){
+  document.getElementById('reportsModal').classList.add('open');
+  try{
+    const res=await fetch(`${API}?action=reports`);const d=await res.json();
+    const reports=d.reports||[];const el=document.getElementById('reportsList');
+    if(!reports.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📂</div>Abhi koi report nahi</div>`;return;}
+    el.innerHTML=reports.reverse().map(r=>`
+      <div class="report-row">
+        <div class="report-date">📅 ${r.date}</div>
+        <div class="report-info">Patients: ${r.total} &nbsp;|&nbsp; ${r.summary}</div>
+      </div>`).join('');
+  }catch(e){document.getElementById('reportsList').innerHTML=`<div class="empty">Load nahi hua</div>`;}
+}
+
+// ── New Day ────────────────────────────────────────────────────────
+function openNewDay(){
+  document.getElementById('ndErr').style.display='none';
+  document.getElementById('ndOk').style.display='none';
+  document.getElementById('ndPass').value='';
+  document.getElementById('newDayModal').classList.add('open');
+}
+async function doNewDay(){
+  const pass=document.getElementById('ndPass').value;
+  const err=document.getElementById('ndErr'),ok=document.getElementById('ndOk');
+  const btn=document.getElementById('ndBtn');
+  err.style.display='none';
+  if(pass!==getPass()){err.style.display='block';return;}
+  btn.textContent='⏳ Archive ho raha hai...';btn.disabled=true;
+  try{
+    const res=await fetch(`${API}?action=reset&pass=alshifa2024`);
+    const d=await res.json();
+    if(d.error){err.style.display='block';btn.textContent='✅ Archive Karein & Fresh Start';btn.disabled=false;}
+    else{
+      ok.textContent=`✅ ${d.archived||0} patients archive ho gaye — Queue reset!`;ok.style.display='block';
+      playSound('next');setTimeout(()=>{closeModal('newDayModal');loadList();},2200);
+    }
+  }catch(e){err.style.display='block';btn.textContent='✅ Archive Karein & Fresh Start';btn.disabled=false;}
+}
+document.getElementById('ndPass').addEventListener('keydown',e=>{if(e.key==='Enter')doNewDay();});
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('reportsModal');closeModal('newDayModal');closeModal('cpModal');}});
+</script>
+</body>
+</html>
